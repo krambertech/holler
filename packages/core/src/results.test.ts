@@ -3,8 +3,11 @@ import {
   anonymousThreshold,
   anonymousTime,
   type ResultsQuestion,
+  type QuestionResult,
   summarize,
+  summaryLists,
   withoutNames,
+  writtenSummaryThreshold,
 } from "./results";
 
 const mood: ResultsQuestion = {
@@ -287,5 +290,57 @@ describe("withoutNames", () => {
 
   it("says nothing about who answered first", () => {
     expect(withoutNames(named([3, 1, 2]))).toEqual(withoutNames(named([1, 2, 3])));
+  });
+});
+
+describe("summaryLists", () => {
+  const written = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ text: `answer ${i}`, slackUserId: null }));
+  const choice = (notes: number, other: number): QuestionResult => ({
+    id: "q",
+    prompt: "Where next?",
+    type: "single",
+    style: "plain",
+    answeredCount: notes + other,
+    options: [],
+    average: null,
+    notes: written(notes),
+    otherTexts: written(other),
+  });
+
+  it("names each written list that reached the threshold", () => {
+    expect(summaryLists(choice(writtenSummaryThreshold, writtenSummaryThreshold - 1))).toEqual([
+      { list: "notes", answers: written(writtenSummaryThreshold) },
+    ]);
+    expect(
+      summaryLists(choice(writtenSummaryThreshold, writtenSummaryThreshold)).map((l) => l.list),
+    ).toEqual(["other", "notes"]);
+  });
+
+  it("names a free-text question's answers and nothing for other types", () => {
+    const text: QuestionResult = {
+      id: "q",
+      prompt: "Anything else?",
+      type: "text",
+      style: "plain",
+      answeredCount: 12,
+      texts: written(12),
+    };
+    expect(summaryLists(text).map((l) => l.list)).toEqual(["answers"]);
+    expect(summaryLists({ ...text, texts: written(writtenSummaryThreshold - 1) })).toEqual([]);
+    expect(
+      summaryLists({
+        id: "q",
+        prompt: "How many?",
+        type: "number",
+        style: "plain",
+        answeredCount: 20,
+        average: 1,
+        median: 1,
+        min: 1,
+        max: 1,
+        values: [],
+      }),
+    ).toEqual([]);
   });
 });

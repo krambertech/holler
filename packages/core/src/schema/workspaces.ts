@@ -26,6 +26,7 @@ export const workspaces = sqliteTable(
     polarCustomerId: text("polar_customer_id"),
     polarSubscriptionId: text("polar_subscription_id"),
     planEndsAt: integer("plan_ends_at", { mode: "timestamp_ms" }),
+    writtenSummaries: integer("written_summaries", { mode: "boolean" }).notNull().default(true),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now),
     uninstalledAt: integer("uninstalled_at", { mode: "timestamp_ms" }),
   },

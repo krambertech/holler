@@ -1,4 +1,4 @@
-import type { HollerOut, Results, SharingOut } from "@holler/core";
+import type { HollerOut, Results, SharingOut, WrittenSummary } from "@holler/core";
 import { anonymousThreshold, modeLabels } from "@holler/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
@@ -28,6 +28,9 @@ import {
   resultsQuery,
   roundsQuery,
   sharingQuery,
+  shownSummaries,
+  summariesQuery,
+  summarySignature,
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/_app/hollers/$id")({
@@ -75,6 +78,8 @@ function HollerPage() {
   const sent = wasSent(holler.data);
   const results = useQuery({ ...resultsQuery(id), enabled: sent });
   const people = useQuery({ ...hollerPeopleQuery(id), enabled: sent });
+  const signature = summarySignature(results.data);
+  const summaries = useQuery(summariesQuery(`/hollers/${id}/summaries`, signature));
   const isCreator = holler.data?.isCreator ?? false;
   const [sharingOpen, setSharingOpen] = useState(false);
   const rounds = useQuery({
@@ -227,6 +232,7 @@ function HollerPage() {
           results={results.data}
           people={h.anonymous ? new Map() : lookup}
           ends={scaleEnds(h)}
+          summaries={shownSummaries(summaries, signature)}
         />
       )}
     </>
@@ -315,13 +321,14 @@ interface HollerResultsProps {
   results: Results;
   people: Map<string, PersonLookup>;
   ends: ReadonlyMap<string, ScaleEnds>;
+  summaries: readonly WrittenSummary[] | "pending" | undefined;
 }
 
 function scaleEnds(h: HollerOut): ReadonlyMap<string, ScaleEnds> {
   return new Map(h.questions.map((q) => [q.id, { low: q.lowLabel, high: q.highLabel }]));
 }
 
-function HollerResults({ results, people, ends }: HollerResultsProps) {
+function HollerResults({ results, people, ends, summaries }: HollerResultsProps) {
   if (results.state === "gated") {
     return (
       <EmptyState
@@ -357,6 +364,7 @@ function HollerResults({ results, people, ends }: HollerResultsProps) {
             number={index + 1}
             people={people}
             ends={ends.get(question.id)}
+            summaries={summaries}
           />
         ))}
     </section>

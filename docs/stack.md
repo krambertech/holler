@@ -135,6 +135,10 @@ The public API is REST under `/api/v1`, described from the Zod schemas with `hon
 
 A Holler's results are small enough to build in the request: CSV for spreadsheets, Markdown for docs, and a share link to a report page. CSV cells that start with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'` so a spreadsheet never runs them, as OWASP advises; Excel, Google Sheets and LibreOffice all show it as plain text. A number cell is left alone, because it holds a whole number Holler checked when it was answered, such as -3. The CSV starts with a UTF-8 byte order mark so Excel opens it as UTF-8 and names like Дієслова survive. On an anonymous Holler the CSV has no person and no time column, only an Answered column that says Yes on every row, so a chase and a response that skipped every question still export a row. Its rows are sorted by what they say, so their order cannot be matched to when anyone answered. The Markdown names no one, on any Holler. `exportCsv`, `exportMarkdown`, `csvCell`, `csvFor` and `markdownFor` in `apps/web/src/server/services/exports.ts` build them; `csvFor` indexes answers and notes once, so its work grows with the responses and not with their square. If exports grow past a few megabytes, they move to a Workflow and R2 as in Lymi.
 
+### Written summaries: GPT-6 Luna through AI Gateway
+
+A long list of written answers gets a short summary from `openai/gpt-6-luna`, called on the Worker's `AI` binding through AI Gateway with Unified Billing, so the Worker holds no provider key. Only the question and the answers' text are sent. `services/written-summaries.ts` makes a summary on read and keeps it until the list's count changes; `server/ai/summarizer.ts` holds the prompt and the call. The alternatives were Claude Haiku through the Anthropic API and a model on Workers AI ([ADR 0006](adr/0006-written-summaries-through-ai-gateway.md)).
+
 ### Repo: pnpm workspace
 
 ```

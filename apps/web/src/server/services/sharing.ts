@@ -300,7 +300,7 @@ export async function turnOffReportLink(
   return sharingOf(ctx, env, holler.id);
 }
 
-export async function getReport(db: Db, token: string, now: Date): Promise<ReportOut> {
+export async function reportHoller(db: Db, token: string, now: Date) {
   const gone = new ServiceError(
     "not_found",
     "This report link does not open anything. It may have been turned off; ask whoever sent it.",
@@ -312,13 +312,17 @@ export async function getReport(db: Db, token: string, now: Date): Promise<Repor
     .innerJoin(workspaces, eq(workspaces.id, hollers.workspaceId))
     .where(and(eq(hollers.reportToken, token), inArray(hollers.status, ["live", "closed"])));
   if (!row) throw gone;
-  const { holler } = row;
   const ctx: ServiceContext = {
     db,
-    workspaceId: holler.workspaceId,
+    workspaceId: row.holler.workspaceId,
     actor: { via: "system" },
     now: () => now,
   };
+  return { ...row, ctx };
+}
+
+export async function getReport(db: Db, token: string, now: Date): Promise<ReportOut> {
+  const { holler, workspaceName, ctx } = await reportHoller(db, token, now);
   const [counts] = await db
     .select({
       recipientCount: sql<number>`count(*)`,
@@ -338,7 +342,7 @@ export async function getReport(db: Db, token: string, now: Date): Promise<Repor
     mode: holler.mode,
     anonymous: holler.anonymous,
     status: holler.status === "closed" ? "closed" : "live",
-    workspaceName: row.workspaceName,
+    workspaceName,
     sentAt: holler.sentAt?.toISOString() ?? null,
     closedAt: holler.closedAt?.toISOString() ?? null,
     recipientCount: Number(counts?.recipientCount ?? 0),

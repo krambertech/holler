@@ -20,7 +20,7 @@ const recorded = {
   apikey: { insert: every, delete: every, update: every },
   oauthConsent: { delete: every },
   slackInstallations: { insert: every, delete: every, update: every },
-  workspaces: { update: anyOf(["plan", "planEndsAt", "uninstalledAt"]) },
+  workspaces: { update: anyOf(["plan", "planEndsAt", "uninstalledAt", "writtenSummaries"]) },
 };
 
 const doors = new Set(["recordChange", "takeBack"]);

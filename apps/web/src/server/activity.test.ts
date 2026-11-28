@@ -262,6 +262,9 @@ const routeProofs: Record<string, Proof> = {
   "PUT /api/settings/members/:id/role": proof("member.role_changed", colleague, (id) =>
     call("PUT", `/api/settings/members/${id}/role`, { role: "owner" }),
   ),
+  "PUT /api/settings/workspace/summaries": proof("summaries.turned_off", nothing, () =>
+    call("PUT", "/api/settings/workspace/summaries", { on: false }),
+  ),
   "POST /api/v1/keys": proof(
     "api_key.created",
     nothing,

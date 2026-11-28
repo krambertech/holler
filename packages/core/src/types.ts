@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isChoice, modes, questionStyles, questionTypes, scaleBounds } from "./modes";
 import { repeatEvery } from "./repeats";
+import { summaryListNames } from "./results";
 
 /**
  * The API contract. Every route parses its input with one of these, and every client infers its
@@ -286,8 +287,23 @@ export const settingsWorkspaceSchema = z.object({
   installedBy: z.string().nullable(),
   people: z.number().int(),
   directorySyncedAt: z.string().nullable(),
+  writtenSummaries: z.boolean(),
 });
 export type SettingsWorkspace = z.infer<typeof settingsWorkspaceSchema>;
+
+export const writtenSummariesInputSchema = z.object({ on: z.boolean() });
+export type WrittenSummariesInput = z.infer<typeof writtenSummariesInputSchema>;
+
+export const writtenSummarySchema = z.object({
+  questionId: z.string(),
+  list: z.enum(summaryListNames),
+  answerCount: z.number().int(),
+  text: z.string(),
+});
+export type WrittenSummary = z.infer<typeof writtenSummarySchema>;
+
+export const writtenSummariesOutSchema = z.object({ summaries: z.array(writtenSummarySchema) });
+export type WrittenSummariesOut = z.infer<typeof writtenSummariesOutSchema>;
 
 /** `GET /api/install/status`: what the install page shows whoever opened it. */
 export const installStatusSchema = z.object({

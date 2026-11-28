@@ -235,6 +235,7 @@ export async function workspaceSettings(ctx: ServiceContext) {
     installedBy: row.installedBy ?? null,
     people: people?.count ?? 0,
     directorySyncedAt: row.syncedAt?.toISOString() ?? null,
+    writtenSummaries: row.workspace.writtenSummaries,
   };
 }
 

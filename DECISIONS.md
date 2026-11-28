@@ -250,6 +250,22 @@ Decided on 2026-11-27. The agreed mockup is [`docs/design/holler-page.html`](doc
 | Rounds | A repeating pulse's rounds sit in a plate with the repeat icon, after the people. The creator gets **Edit next round**, which opens the scheduled round in the editor; changing how often it repeats is not built yet. Every round but this one opens with a chevron, and this round's bar sits on white so it reads on the tint | A grey bar on the tinted row; editing only through the round's own row |
 | Copying | **Duplicate** in the Holler's menu, the same word the editor uses for a question | Copy into a new draft |
 
+## Written summaries
+
+Decided on 2026-11-28. [ADR 0006](docs/adr/0006-written-summaries-through-ai-gateway.md) records the provider, what is sent and the caching.
+
+| Question | Decision | Rejected |
+| --- | --- | --- |
+| When it shows | Once a list of written answers holds 10 or more: a free-text question's answers, a choice question's notes, or its Other answers. Each list gets its own summary | Every list, however short; one summary per Holler |
+| Model | GPT-6 Luna through Cloudflare AI Gateway, on the Worker's `AI` binding and Unified Billing | Claude Haiku through the Anthropic API; a model on Workers AI |
+| What is sent | The question and the answers' text, nothing else. No name, Slack user id or time, on any Holler. An anonymous Holler's answers go in alphabetical order, as the page shows them | Names on hollers that are not anonymous |
+| What it says | Two to four sentences: the themes and roughly how many people raised each. No quotes and nothing that points to one person | Bullet themes; quoted examples |
+| When it is made | On the first view after the list reaches 10, and again on the first view after the count changes. A summary that fails or takes over 8 seconds shows nothing, and the next view tries again | On every answer, in the queue; a button that makes it |
+| Where it shows | A Holler's page and its report link. Not in exports, the API or MCP | Everywhere results go |
+| Plans | Free and Team | Team only |
+| Label | The heading **Summary** with an **AI** chip | "AI summary" with the count; a note that AI wrote it |
+| Turning it off | An owner turns summaries off for the workspace in Settings. It is on by default and Activity records each change | No switch; a switch on each Holler |
+
 ## Still open
 
 - **Trademark.** No search is done. A US company named Holler made stickers and GIFs

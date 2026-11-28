@@ -37,6 +37,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Written summaries call a model through AI Gateway. docs/adr/0006-written-summaries-through-ai-gateway.md.
+  "ai": { "binding": "AI" },
   "kv_namespaces": [
     // Better Auth's secondary storage and rate limits.
     { "binding": "SESSIONS", "id": "a510c00d308b4dd48d7aea7f6ee037af" }
@@ -80,6 +82,7 @@
           "migrations_dir": "migrations"
         }
       ],
+      "ai": { "binding": "AI" },
       "kv_namespaces": [{ "binding": "SESSIONS", "id": "b324f9e8fc594b12a2dc747e78987ae6" }],
       "queues": {
         "producers": [{ "binding": "SLACK_SENDS", "queue": "holler-preview-slack-sends" }],

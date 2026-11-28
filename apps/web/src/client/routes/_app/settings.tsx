@@ -8,6 +8,7 @@ import { ActivityRow } from "@/components/settings/activity-row";
 import { DeleteWorkspace } from "@/components/settings/delete-workspace";
 import { MemberRow } from "@/components/settings/member-row";
 import { WorkspaceIcon } from "@/components/settings/workspace-icon";
+import { WrittenSummariesSetting } from "@/components/settings/written-summaries-setting";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/chip";
 import { Plate, PlateRow, PlateStrip } from "@/components/ui/plate";
@@ -33,6 +34,7 @@ function Settings() {
       <h1 className="text-4xl tracking-title">Settings</h1>
       <WorkspaceSection isOwner={isOwner} />
       <MembersSection isOwner={isOwner} />
+      <SummariesSection isOwner={isOwner} />
       <PlanSection />
       <ApiAccessSections />
       {isOwner && <ActivitySection />}
@@ -222,6 +224,37 @@ function MembersSection({ isOwner }: { isOwner: boolean }) {
       ) : (
         <Plate aria-hidden className="h-[196px] animate-pulse" />
       )}
+    </Section>
+  );
+}
+
+function SummariesSection({ isOwner }: { isOwner: boolean }) {
+  const workspace = useQuery(workspaceSettingsQuery);
+  const queryClient = useQueryClient();
+  const change = useMutation({
+    mutationFn: (on: boolean) =>
+      api("/settings/workspace/summaries", { method: "PUT", json: { on } }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceSettingsQuery.queryKey }),
+  });
+  if (!workspace.data) return null;
+  const on = change.isPending ? change.variables : workspace.data.writtenSummaries;
+  const failed =
+    change.error instanceof ApiError
+      ? change.error.message
+      : "Unable to change summaries. Check your connection and try again.";
+  return (
+    <Section
+      id="settings-summaries"
+      title="Summaries"
+      description="A short summary above long lists of written answers, on a Holler's page and its report link."
+    >
+      <WrittenSummariesSetting
+        on={on}
+        canChange={isOwner}
+        pending={change.isPending}
+        error={change.isError ? failed : null}
+        onCheckedChange={(next) => change.mutate(next)}
+      />
     </Section>
   );
 }

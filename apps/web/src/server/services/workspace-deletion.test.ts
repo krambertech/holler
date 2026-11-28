@@ -212,6 +212,13 @@ async function fullWorkspace(clientId: string, alsoIn?: { userId: string } | und
   await db
     .insert(schema.viewers)
     .values({ hollerId: holler.id, slackUserId: "UA", addedById: memberId });
+  await db.insert(schema.writtenSummaries).values({
+    questionId: where?.id ?? "",
+    list: "notes",
+    answerCount: 10,
+    text: "Most want somewhere warm.",
+    madeAt: now,
+  });
   await devSlack(db, workspaceId);
   return { ...fixture, secondMemberId, secondUserId };
 }

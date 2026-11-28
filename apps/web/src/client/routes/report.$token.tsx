@@ -6,6 +6,7 @@ import { ReportView } from "@/components/results/report-view";
 import { Skeleton } from "@/components/skeleton";
 import { Plate } from "@/components/ui/plate";
 import { api } from "@/lib/api";
+import { shownSummaries, summariesQuery, summarySignature } from "@/lib/queries";
 
 export const Route = createFileRoute("/report/$token")({
   component: ReportPage,
@@ -18,6 +19,10 @@ function ReportPage() {
     queryFn: () => api<ReportOut>(`/report/${encodeURIComponent(token)}`),
     retry: false,
   });
+  const signature = summarySignature(report.data?.results);
+  const summaries = useQuery(
+    summariesQuery(`/report/${encodeURIComponent(token)}/summaries`, signature),
+  );
   if (report.isPending) {
     return (
       <main
@@ -44,5 +49,5 @@ function ReportPage() {
       </main>
     );
   }
-  return <ReportView report={report.data} />;
+  return <ReportView report={report.data} summaries={shownSummaries(summaries, signature)} />;
 }

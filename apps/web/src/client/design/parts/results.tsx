@@ -6,6 +6,7 @@ import { HollerRounds } from "@/components/results/holler-rounds";
 import { QuestionResult } from "@/components/results/question-result";
 import { ReportView } from "@/components/results/report-view";
 import { ShareDialog } from "@/components/results/share-dialog";
+import { WrittenSummary } from "@/components/results/written-summary";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { Variants } from "../frame";
@@ -24,6 +25,9 @@ import {
   person,
   text,
   unanswered,
+  longText,
+  longTextSummary,
+  longNotes,
 } from "./results-fixtures";
 import type { Group } from "./types";
 
@@ -230,6 +234,37 @@ export const results: Group = {
       ),
     },
     {
+      slug: "written-summary",
+      name: "WrittenSummary",
+      source: "components/results/written-summary.tsx",
+      note: "A few sentences an AI model wrote about one list of written answers, once it holds 10 or more. Headed Summary with an AI chip, so nobody mistakes it for something a person wrote. A panel above free-text answers; plain, under a rule, inside the Notes and Other panel. While it is being written, a muted line says so; if it fails, nothing shows.",
+      Demo: () => (
+        <Variants
+          stack
+          items={[
+            {
+              label: "Panel",
+              render: () => (
+                <WrittenSummary className="w-full">{longTextSummary.text}</WrittenSummary>
+              ),
+            },
+            {
+              label: "Being written",
+              render: () => <WrittenSummary className="w-full" pending />,
+            },
+            {
+              label: "Plain, inside a panel",
+              render: () => (
+                <div className="w-full rounded-control bg-well px-4 py-3">
+                  <WrittenSummary variant="plain">{longTextSummary.text}</WrittenSummary>
+                </div>
+              ),
+            },
+          ]}
+        />
+      ),
+    },
+    {
       slug: "question-result",
       name: "QuestionResult",
       source: "components/results/question-result.tsx",
@@ -284,6 +319,30 @@ export const results: Group = {
               label: "Free text",
               render: () => (
                 <QuestionResult className="w-full" question={text} number={7} people={lookup} />
+              ),
+            },
+            {
+              label: "Free text, 12 answers, with its summary",
+              render: () => (
+                <QuestionResult
+                  className="w-full"
+                  question={longText}
+                  number={8}
+                  people={new Map()}
+                  summaries={[longTextSummary]}
+                />
+              ),
+            },
+            {
+              label: "Notes, while the summary is written",
+              render: () => (
+                <QuestionResult
+                  className="w-full"
+                  question={longNotes}
+                  number={9}
+                  people={new Map()}
+                  summaries="pending"
+                />
               ),
             },
             {

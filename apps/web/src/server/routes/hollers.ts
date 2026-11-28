@@ -32,6 +32,7 @@ import {
   setVisibility,
   turnOffReportLink,
 } from "../services/sharing";
+import { summarizerFor, writtenSummariesFor } from "../services/written-summaries";
 import { requireMember } from "./context";
 import { hollerOut } from "./v1/present";
 
@@ -79,6 +80,12 @@ export const hollerRoutes = new Hono<AppEnv>()
     // getHoller throws not_found unless the member may see it.
     await getHoller(ctx, c.req.param("id"));
     return c.json(await resultsFor(ctx, c.req.param("id")));
+  })
+  .get("/:id/summaries", async (c) => {
+    const ctx = requireMember(c);
+    await getHoller(ctx, c.req.param("id"));
+    const summaries = await writtenSummariesFor(ctx, summarizerFor(c.env), c.req.param("id"));
+    return c.json({ summaries });
   })
   .get(
     "/:id/export",

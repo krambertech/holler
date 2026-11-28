@@ -64,6 +64,13 @@
       "when": 1795420292407,
       "tag": "0008_viewers_by_slack_user",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795883555884,
+      "tag": "0009_written_summaries",
+      "breakpoints": true
     }
   ]
 }

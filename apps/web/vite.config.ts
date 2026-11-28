@@ -33,7 +33,7 @@ export default defineConfig({
                 },
               },
             }
-          : undefined,
+          : { remoteBindings: false },
       ),
   ],
   resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom", "@tanstack/react-query"] },

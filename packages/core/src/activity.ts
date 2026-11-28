@@ -27,6 +27,8 @@ export const activityActions = [
   "workspace.installed",
   "workspace.reinstalled",
   "workspace.uninstalled",
+  "summaries.turned_on",
+  "summaries.turned_off",
 ] as const;
 
 export const activitySubjectTypes = [
