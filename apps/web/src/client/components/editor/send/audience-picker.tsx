@@ -103,6 +103,11 @@ function resultsClassName(inline: boolean) {
   );
 }
 
+function noMatchLine(shown: boolean, query: string): string | null {
+  if (!shown) return null;
+  return `No one in Slack matches “${query.trim()}”. Try a first name, an @handle or a #channel.`;
+}
+
 const nobody: AudienceSelection = { people: [], groups: [], everyone: false };
 
 function AudiencePicker({
@@ -379,10 +384,12 @@ function AudiencePicker({
           </motion.div>
           <div data-slot="audience-results" hidden={!open} className={resultsClassName(inline)}>
             <AudiencePickerResults
-              query={query}
               loading={!directory.current && !directory.isError && matches.length === 0}
               failed={directory.isError && !directory.current}
-              noMatch={Boolean(directory.current && typed && matches.length === 0)}
+              noMatch={noMatchLine(
+                Boolean(directory.current && typed && matches.length === 0),
+                query,
+              )}
               syncing={Boolean(directory.data?.syncing)}
               chosenIds={chosenIds}
               workspaceSize={workspaceSize}

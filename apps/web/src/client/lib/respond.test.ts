@@ -1,8 +1,11 @@
 import type { RespondQuestion } from "@holler/core";
 import { describe, expect, it } from "vitest";
 import {
+  answeredCount,
   emptyAnswer,
+  isAnswered,
   noteShown,
+  numberSoFar,
   otherShown,
   problemsOf,
   toggleOption,
@@ -90,7 +93,7 @@ describe("problems", () => {
       q3: { ...emptyAnswer(), number: "9" },
     });
     expect(problems).toEqual({
-      q1: "Write your answer beside Other.",
+      q1: "Write your own answer.",
       q2: "This question needs an answer.",
       q3: "Enter a whole number from 1 to 7.",
     });
@@ -106,6 +109,21 @@ describe("problems", () => {
   });
 });
 
+describe("numberSoFar", () => {
+  it("takes digits only, and a leading minus only when the range goes below zero", () => {
+    expect(numberSoFar(nights, "")).toBe(true);
+    expect(numberSoFar(nights, "12")).toBe(true);
+    expect(numberSoFar(nights, "3a")).toBe(false);
+    expect(numberSoFar(nights, "2.5")).toBe(false);
+    expect(numberSoFar(nights, "-")).toBe(false);
+    const any = { ...nights, numberMin: null };
+    expect(numberSoFar(any, "-")).toBe(true);
+    expect(numberSoFar(any, "-4")).toBe(true);
+    expect(numberSoFar(any, "4-")).toBe(false);
+    expect(numberSoFar({ ...nights, numberMin: -3 }, "-2")).toBe(true);
+  });
+});
+
 describe("toggleOption", () => {
   it("keeps one pick for single choice", () => {
     const picked = toggleOption(where, { ...emptyAnswer(), optionIds: ["lis"] }, "tal", true);
@@ -118,5 +136,22 @@ describe("toggleOption", () => {
     expect(draft.optionIds).toEqual(["d0", "d2"]);
     expect(toggleOption(days, draft, "d3", true).optionIds).toEqual(["d0", "d2"]);
     expect(toggleOption(days, draft, "d2", false).optionIds).toEqual(["d0"]);
+  });
+});
+
+describe("answered", () => {
+  it("counts a question once something is picked or written, even before it is valid", () => {
+    expect(isAnswered(where, emptyAnswer())).toBe(false);
+    expect(isAnswered(where, { ...emptyAnswer(), optionIds: ["oth"] })).toBe(true);
+    expect(isAnswered(nights, { ...emptyAnswer(), number: "  " })).toBe(false);
+    expect(isAnswered(nights, { ...emptyAnswer(), number: "12" })).toBe(true);
+  });
+
+  it("counts across the questions, reading drafts that were never touched as empty", () => {
+    const drafts = {
+      q1: { ...emptyAnswer(), optionIds: ["lis"] },
+      q3: { ...emptyAnswer(), number: "3" },
+    };
+    expect(answeredCount([where, days, nights], drafts)).toBe(2);
   });
 });
