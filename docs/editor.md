@@ -23,7 +23,7 @@ Under the top row, `AudiencePicker` is the To card, and `HollerEditorWrite` hold
 `useAutosave` saves a moment (`WAIT_MS`) after the last change, one save at a time, and retries on its own after `RETRY_MS` when a save fails. An untouched new Holler (`isBlank`) makes no draft.
 
 - **The tab is hidden.** The visibility handler sends one last save through `beacon`, a `keepalive` request that finishes after the tab is gone.
-- **The sender leaves by a link in the app.** A client-side navigation keeps the page visible, so the visibility save never fires. The unmount cleanup saves what is left instead. It waits a microtask first, because React's development double mount unmounts and mounts again at once.
+- **The sender leaves by a link in the app.** A client-side navigation keeps the page visible, so the visibility save never fires. The unmount cleanup saves what is left instead. It waits a microtask first, because React's development double mount unmounts and mounts again at once. The first save adds `draft` to the address only while the address is still `/new` (`router.latestLocation`): a save that lands after the click but before the editor unmounts would otherwise write `/new?draft=…` over the sender's way out and leave them on the start screen.
 - **A save lands after the editor is gone.** `apiIo` invalidates Home's lists, so Home shows the new draft.
 - **A scheduled Holler.** Its edits wait for **Update schedule**, so autosave is off and leaving drops them on purpose.
 

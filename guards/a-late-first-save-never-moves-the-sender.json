@@ -1,0 +1,14 @@
+{
+  "rule": "The first save adds the draft to the address only while the sender is still on /new, so a save that lands as they leave never pulls them back",
+  "layer": "browser",
+  "past": "#61: CI's phone run clicked back to Home straight after typing; the first save landed while the address was already / but the editor was still mounted, wrote /new?draft=… with no mode, and left the sender on the start screen",
+  "check": "pnpm exec playwright test --retries=0 -g 'never pulls the sender back'",
+  "break": [
+    {
+      "file": "apps/web/src/client/routes/_app/new.tsx",
+      "find": "        if (router.latestLocation.pathname !== Route.fullPath) return;\n",
+      "replace": ""
+    }
+  ],
+  "fails": "never pulls the sender back"
+}

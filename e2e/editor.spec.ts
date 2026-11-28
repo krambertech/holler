@@ -102,6 +102,43 @@ test("leaving the editor straight after typing keeps the draft", async ({ page }
   expect(((await draft.json()) as { title: string }).title).toBe("Left in a hurry");
 });
 
+test("a first save that lands while the page is leaving never pulls the sender back", async ({
+  page,
+}) => {
+  let releaseSave = () => {};
+  const saveHeld = new Promise<void>((resolve) => {
+    releaseSave = resolve;
+  });
+  let releaseHome = () => {};
+  const homeHeld = new Promise<void>((resolve) => {
+    releaseHome = resolve;
+  });
+  await page.route("**/api/hollers", async (route) => {
+    if (route.request().method() === "POST") await saveHeld;
+    return route.fallback();
+  });
+  await signInAs(page, "lead", "/new?mode=survey");
+  await page.route(/routes\/_app\/index\.tsx/, async (route) => {
+    await homeHeld;
+    return route.fallback();
+  });
+  await page.getByRole("textbox", { name: "Title" }).fill("Left before it saved");
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/hollers") && r.request().method() === "POST",
+  );
+  await page.getByRole("link", { name: "Your hollers" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  releaseSave();
+  const response = await saved;
+  expect(response.status()).toBe(201);
+  releaseHome();
+  await expect(page.getByRole("heading", { name: "Your hollers" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  const { id } = (await response.json()) as { id: string };
+  const draft = await page.request.get(`/api/hollers/${id}`);
+  expect(((await draft.json()) as { title: string }).title).toBe("Left before it saved");
+});
+
 test("Schedule asks for the day and time, and a draft is deleted from its menu", async ({
   page,
 }) => {

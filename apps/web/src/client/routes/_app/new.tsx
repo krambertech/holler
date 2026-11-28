@@ -1,6 +1,6 @@
 import { hollerTemplates, modes } from "@holler/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { blankDraft, draftFromHoller, draftFromTemplate } from "@/components/editor/draft";
@@ -128,6 +128,7 @@ function Editor({
   known?: Parameters<typeof HollerEditor>[0]["known"];
 }) {
   const navigate = Route.useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const io = useMemo(() => apiIo(queryClient), [queryClient]);
   const me = useQuery(meQuery);
@@ -141,9 +142,10 @@ function Editor({
       sender={me.data?.member.name ?? "You"}
       timeZone={me.data?.member.timeZone}
       workspaceSize={workspace.data?.people ?? null}
-      onCreated={(holler) =>
-        navigate({ search: (prev) => ({ ...prev, draft: holler.id }), replace: true })
-      }
+      onCreated={(holler) => {
+        if (router.latestLocation.pathname !== Route.fullPath) return;
+        void navigate({ search: (prev) => ({ ...prev, draft: holler.id }), replace: true });
+      }}
       onSent={(holler) => navigate({ to: "/hollers/$id", params: { id: holler.id } })}
       onDeleted={() => navigate({ to: "/" })}
       backLink={<BackLink />}
