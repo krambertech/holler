@@ -163,3 +163,22 @@ test("a dialog's pinned title and buttons never cover its fields", async ({ page
   expect(header.y + header.height).toBeLessThanOrEqual(field.y);
   expect(field.y + field.height).toBeLessThanOrEqual(footer.y);
 });
+
+test("the fields written in place on the page show no focus outline", async ({ page }) => {
+  await signInAs(page, "lead");
+  await expect(page.getByRole("heading", { name: "Your hollers" })).toBeVisible();
+  await page.goto("/new?mode=survey");
+  await page.getByRole("button", { name: "Single choice" }).click();
+  await page.getByRole("button", { name: "More for question 1" }).click();
+  await page.getByRole("menuitem", { name: "Add description" }).click();
+  const fields = [
+    page.getByLabel("Description for question 1"),
+    page.getByRole("textbox", { name: "Question 1", exact: true }),
+    page.getByRole("textbox", { name: "Title" }),
+    page.getByRole("textbox", { name: "Intro" }),
+  ];
+  for (const field of fields) {
+    await field.focus();
+    await expect(field).toHaveCSS("outline-style", "none");
+  }
+});

@@ -295,7 +295,7 @@ function QuestionCard({
                 if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
               }}
               className={cn(
-                "-mx-1.5 resize-none rounded-sm bg-transparent px-1.5 py-0.5 text-ink text-lg leading-snug tracking-[-0.01em] [field-sizing:content] placeholder:text-muted",
+                "-mx-1.5 resize-none rounded-sm bg-transparent px-1.5 py-0.5 text-ink text-lg outline-none leading-snug tracking-[-0.01em] [field-sizing:content] placeholder:text-muted",
                 // At fault, it becomes a box flush with the options under it.
                 promptProblem && "mx-0 rounded-control bg-danger px-3 py-1.5 edge-danger",
               )}
@@ -330,7 +330,7 @@ function QuestionCard({
                   }}
                   className={cn(
                     controlText,
-                    "-mx-1.5 resize-none rounded-sm bg-transparent px-1.5 py-0.5 text-muted [field-sizing:content] placeholder:text-muted/80 md:hoverable:text-sm",
+                    "-mx-1.5 resize-none rounded-sm bg-transparent px-1.5 py-0.5 text-muted outline-none [field-sizing:content] placeholder:text-muted/80 md:hoverable:text-sm",
                     descriptionProblem && "mx-0 rounded-control bg-danger px-3 py-1.5 edge-danger",
                   )}
                 />
