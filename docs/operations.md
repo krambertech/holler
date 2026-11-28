@@ -67,7 +67,9 @@ Kateryna does these; they handle credentials.
 
    `SLACK_TOKEN_KEY` encrypts stored Slack tokens: changing it later makes every installed workspace reinstall. Slack and Polar secrets come with their own setup in `docs/slack.md` and `docs/billing.md`.
 
-3. Protect `main`. Until the ruleset is installed, its merge requirements are not enforced:
+3. Before the first deploy with written summaries, set up AI Gateway in the Cloudflare dashboard: open **AI** → **AI Gateway**, buy credits for Unified Billing, and create a gateway named `default` with logging off. Check that `openai/gpt-6-luna` is in its model list. Production calls the model through the `AI` binding with no provider key; local development, tests and previews use a fake and never call it ([ADR 0006](adr/0006-written-summaries-through-ai-gateway.md)).
+
+4. Protect `main`. Until the ruleset is installed, its merge requirements are not enforced:
 
    ```bash
    gh api -X POST repos/krambertech/holler/rulesets --input .github/rulesets/main.json

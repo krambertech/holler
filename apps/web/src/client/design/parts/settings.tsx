@@ -3,6 +3,7 @@ import { ActivityRow } from "@/components/settings/activity-row";
 import { DeleteWorkspace } from "@/components/settings/delete-workspace";
 import { MemberRow } from "@/components/settings/member-row";
 import { WorkspaceIcon } from "@/components/settings/workspace-icon";
+import { WrittenSummariesSetting } from "@/components/settings/written-summaries-setting";
 import { Plate } from "@/components/ui/plate";
 import { Variants } from "../frame";
 import { members } from "../mock";
@@ -105,6 +106,53 @@ export const settings: Group = {
                   className="w-full"
                   workspace={{ name: "Northwind", deletesAt: null, teamRenews: true }}
                   onDelete={async () => {}}
+                />
+              ),
+            },
+          ]}
+        />
+      ),
+    },
+    {
+      slug: "written-summaries-setting",
+      name: "WrittenSummariesSetting",
+      source: "components/settings/written-summaries-setting.tsx",
+      note: "On by default. An owner turns AI summaries off for the whole workspace, and Activity records it. A sender sees the switch at rest with the reason under it.",
+      Demo: () => (
+        <Variants
+          stack
+          items={[
+            {
+              label: "Owner",
+              render: () => (
+                <WrittenSummariesSetting
+                  className="w-full"
+                  on
+                  canChange
+                  onCheckedChange={() => {}}
+                />
+              ),
+            },
+            {
+              label: "Sender",
+              render: () => (
+                <WrittenSummariesSetting
+                  className="w-full"
+                  on={false}
+                  canChange={false}
+                  onCheckedChange={() => {}}
+                />
+              ),
+            },
+            {
+              label: "Refused",
+              render: () => (
+                <WrittenSummariesSetting
+                  className="w-full"
+                  on
+                  canChange
+                  error="Only an owner can turn summaries on or off. Ask an owner to do it."
+                  onCheckedChange={() => {}}
                 />
               ),
             },

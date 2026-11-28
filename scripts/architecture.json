@@ -76,7 +76,7 @@
         "apps/web/src/server/principal.ts",
         "apps/web/src/server/cron.ts"
       ],
-      "mayImport": ["blocks", "slack api", "foundation", "core"],
+      "mayImport": ["blocks", "slack api", "model api", "foundation", "core"],
       "mayImportTypes": ["server"],
       "fix": "Routes, Slack handlers and MCP tools call services, never the other way. Move the shared code into services."
     },
@@ -96,6 +96,12 @@
       ],
       "mayImport": ["blocks", "core"],
       "fix": "The Slack client is what services call. Pass the value in from the service."
+    },
+    {
+      "name": "model api",
+      "files": ["apps/web/src/server/ai/"],
+      "mayImport": ["core"],
+      "fix": "The summarizer is what services call. Pass the answers in from the service."
     },
     {
       "name": "slack handlers",
@@ -145,6 +151,7 @@
         "services",
         "slack handlers",
         "slack api",
+        "model api",
         "blocks",
         "foundation",
         "core"
@@ -161,6 +168,7 @@
         "services",
         "blocks",
         "slack api",
+        "model api",
         "foundation",
         "core"
       ],

@@ -1,3 +1,4 @@
+import { summaryLists, type WrittenSummariesOut, type WrittenSummary } from "@holler/core";
 import type {
   DirectoryOut,
   directoryOutSchema,
@@ -141,3 +142,31 @@ export const ownAnswerQuery = (id: string) =>
     queryKey: ["answers", id],
     queryFn: () => api<OwnAnswer>(`/answers/${id}`),
   });
+
+export function summarySignature(results: Results | undefined): string {
+  if (results?.state !== "open") return "";
+  return results.questions
+    .flatMap((q) => summaryLists(q).map((l) => `${q.id}:${l.list}:${l.answers.length}`))
+    .join(",");
+}
+
+export const summariesKey = ["summaries"] as const;
+
+export const summariesQuery = (path: string, signature: string) =>
+  queryOptions({
+    queryKey: [...summariesKey, path, signature],
+    queryFn: () => api<WrittenSummariesOut>(path),
+    enabled: signature !== "",
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    retry: false,
+    placeholderData: (previous) => previous,
+  });
+
+export function shownSummaries(
+  query: { data?: WrittenSummariesOut | undefined; isPending: boolean },
+  signature: string,
+): readonly WrittenSummary[] | "pending" | undefined {
+  if (query.data) return query.data.summaries;
+  return query.isPending && signature !== "" ? "pending" : undefined;
+}

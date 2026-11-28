@@ -74,7 +74,7 @@ The detail page at `/hollers/$id`: who answered, the results, and getting them o
 - Exports: CSV with formula-injection guards, Markdown, Copy as Markdown.
 - Close now, duplicate, delete a draft.
 
-Owns: `src/client/routes/_app/hollers.$id.tsx`, `src/client/routes/report.$token.tsx`, `src/client/components/results/**`, `src/server/services/exports.ts`, `src/server/services/sharing.ts`, `src/server/routes/exports.ts`, `src/server/routes/report.ts`.
+Owns: `src/client/routes/_app/hollers.$id.tsx`, `src/client/routes/report.$token.tsx`, `src/client/components/results/**`, `src/server/services/exports.ts`, `src/server/services/sharing.ts`, `src/server/routes/exports.ts`, `src/server/routes/report.ts`, `src/server/services/written-summaries.ts`, `src/server/ai/**`.
 
 ## 5. API and MCP
 

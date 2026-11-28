@@ -212,6 +212,8 @@ const sentences: Record<ActivityAction, (entry: ActivityEntry) => ReactNode> = {
   "workspace.installed": (e) => <>{who(e)} added Holler to Slack.</>,
   "workspace.reinstalled": (e) => <>{who(e)} added Holler to Slack again.</>,
   "workspace.uninstalled": () => <>Holler was removed from Slack.</>,
+  "summaries.turned_on": (e) => <>{who(e)} turned on AI summaries of written answers.</>,
+  "summaries.turned_off": (e) => <>{who(e)} turned off AI summaries of written answers.</>,
 };
 
 function Mark({ entry }: { entry: ActivityEntry }) {

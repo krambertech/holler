@@ -1,6 +1,12 @@
-import type { QuestionResult as Result } from "@holler/core";
+import {
+  type QuestionResult as Result,
+  type SummaryList,
+  summaryLists,
+  type WrittenSummary as Summary,
+} from "@holler/core";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { kindLabel, TypeIcon } from "@/components/editor/questions/question-types";
+import { WrittenSummary } from "@/components/results/written-summary";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Plate } from "@/components/ui/plate";
@@ -24,6 +30,7 @@ interface Props extends ComponentProps<"section"> {
   number: number;
   people: ReadonlyMap<string, PersonLookup>;
   ends?: ScaleEnds | undefined;
+  summaries?: readonly Summary[] | "pending" | undefined;
 }
 
 const FOLDED_TEXTS = 4;
@@ -35,7 +42,7 @@ function templateOf(question: Result): string {
   return "single";
 }
 
-function QuestionResult({ question, number, people, ends, className, ...props }: Props) {
+function QuestionResult({ question, number, people, ends, summaries, className, ...props }: Props) {
   const headingId = `question-${question.id}`;
   const template = templateOf(question);
   const answered = `${count(question.answeredCount)} answered`;
@@ -64,7 +71,7 @@ function QuestionResult({ question, number, people, ends, className, ...props }:
           <span className="shrink-0 pt-1 text-muted text-sm tabular max-sm:hidden">{answered}</span>
         </div>
         <div className="px-4 pb-5 sm:ps-15 sm:pe-5">
-          <Body question={question} people={people} ends={ends} />
+          <Body question={question} people={people} ends={ends} summaries={summaries} />
         </div>
       </Plate>
     </section>
@@ -75,13 +82,28 @@ function Body({
   question,
   people,
   ends,
+  summaries,
 }: {
   question: Result;
   people: ReadonlyMap<string, PersonLookup>;
   ends?: ScaleEnds | undefined;
+  summaries?: readonly Summary[] | "pending" | undefined;
 }) {
+  const summaryOf = (list: SummaryList, variant: "panel" | "plain") => {
+    if (!summaryLists(question).some((l) => l.list === list)) return null;
+    if (summaries === "pending") return <WrittenSummary variant={variant} pending />;
+    const found = summaries?.find((s) => s.questionId === question.id && s.list === list);
+    return found ? <WrittenSummary variant={variant}>{found.text}</WrittenSummary> : null;
+  };
   if (question.answeredCount === 0) return <p className="text-muted">No answers yet.</p>;
-  if (question.type === "text") return <TextAnswers texts={question.texts} people={people} />;
+  if (question.type === "text") {
+    return (
+      <>
+        {summaryOf("answers", "panel")}
+        <TextAnswers texts={question.texts} people={people} />
+      </>
+    );
+  }
   if (question.type === "number") {
     const rows = numberRows(question.values);
     return (
@@ -157,10 +179,20 @@ function Body({
         ))}
       </ul>
       {question.otherTexts.length > 0 && (
-        <Aside heading="Written beside Other" texts={question.otherTexts} people={people} />
+        <Aside
+          heading="Written beside Other"
+          texts={question.otherTexts}
+          people={people}
+          summary={summaryOf("other", "plain")}
+        />
       )}
       {question.notes.length > 0 && (
-        <Aside heading="Notes" texts={question.notes} people={people} />
+        <Aside
+          heading="Notes"
+          texts={question.notes}
+          people={people}
+          summary={summaryOf("notes", "plain")}
+        />
       )}
     </>
   );
@@ -266,16 +298,19 @@ function Aside({
   heading,
   texts,
   people,
+  summary,
 }: {
   heading: string;
   texts: Written;
   people: ReadonlyMap<string, PersonLookup>;
+  summary?: ReactNode | undefined;
 }) {
   return (
     <div className="mt-4 rounded-control bg-well px-4 pt-2.5 pb-0.5">
       <h4 className="text-ink-2 text-sm">
         {heading} <span className="text-muted tabular">{count(texts.length)}</span>
       </h4>
+      {summary && <div className="mt-2">{summary}</div>}
       <WrittenList texts={texts} people={people} size="sm" />
     </div>
   );

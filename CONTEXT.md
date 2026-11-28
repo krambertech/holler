@@ -66,6 +66,8 @@ Holler asks a team something in Slack, reminds the people who have not answered,
 
 **Answer**: What a response holds for one question: chosen options or text. _Avoid_: Value, input
 
+**Summary**: A few sentences an AI model writes about one list of written answers (a free-text question's answers, a choice question's notes, or its Other answers) once the list holds 10 or more. It names themes and rough counts, never a person. `writtenSummary` in code. _Avoid_: Insight, digest, recap, TL;DR
+
 **Answered**: A recipient who has a response. The counterpart is **waiting**. "7 of 12 answered", "Waiting on 5 people". _Avoid_: Responded, completed, done, hollered back
 
 **Reminder**: A Slack message Holler sends a recipient who is still waiting. Reminders follow a fixed rhythm: a gentle one, a nudge, and a last one before the close time. A sender can also **send a reminder** to everyone waiting right now. _Avoid_: Nudge (as the noun in copy), ping, chase (for one message), follow-up, holler again

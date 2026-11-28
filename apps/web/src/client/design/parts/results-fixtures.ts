@@ -169,3 +169,47 @@ export const unanswered: Result = {
   answeredCount: 0,
   texts: [],
 };
+
+const blockers = [
+  "Waiting on the pricing copy before I can ship the page.",
+  "Nothing this week.",
+  "The staging deploy kept failing on Tuesday.",
+  "Reviews took two days to come back.",
+  "Waiting on legal for the new terms.",
+  "Nothing, a quiet week.",
+  "The design for checkout is still moving.",
+  "Two days lost to the flaky test suite.",
+  "Waiting on the pricing decision.",
+  "Too many meetings on Wednesday.",
+  "Staging was down most of Thursday.",
+  "Nothing in my way.",
+];
+
+export const longText: Result = {
+  id: "q9",
+  prompt: "Anything in your way?",
+  type: "text",
+  style: "plain",
+  answeredCount: blockers.length,
+  texts: blockers.map((answer) => ({ text: answer, slackUserId: null })),
+};
+
+export const longTextSummary = {
+  questionId: "q9",
+  list: "answers" as const,
+  answerCount: blockers.length,
+  text: "About a third are waiting on someone else, mostly pricing and legal. A few lost time to staging and flaky tests, and a few had nothing in their way.",
+};
+
+export const longNotes: Result = {
+  ...plain,
+  id: "q10",
+  prompt: "Where should the offsite be?",
+  answeredCount: 10,
+  otherTexts: [],
+  options: [
+    { id: "w0", label: "Lisbon", isOther: false, count: 6, share: 0.6, slackUserIds: [] },
+    { id: "w1", label: "Tallinn", isOther: false, count: 4, share: 0.4, slackUserIds: [] },
+  ],
+  notes: blockers.slice(0, 10).map((answer) => ({ text: answer, slackUserId: null })),
+};

@@ -1,4 +1,4 @@
-import { anonymousThreshold, modeLabels, type ReportOut } from "@holler/core";
+import { anonymousThreshold, modeLabels, type ReportOut, type WrittenSummary } from "@holler/core";
 import type { ComponentProps } from "react";
 import { Logo } from "@/components/logo";
 import { type PersonLookup, QuestionResult } from "@/components/results/question-result";
@@ -9,11 +9,12 @@ import { count, dayAndTime } from "@/lib/format";
 
 interface Props extends ComponentProps<"main"> {
   report: ReportOut;
+  summaries?: readonly WrittenSummary[] | "pending" | undefined;
 }
 
 const nobody: ReadonlyMap<string, PersonLookup> = new Map<string, PersonLookup>();
 
-function ReportView({ report, className, ...props }: Props) {
+function ReportView({ report, summaries, className, ...props }: Props) {
   const share = report.recipientCount === 0 ? 0 : report.answeredCount / report.recipientCount;
   const details = [modeLabels[report.mode]];
   if (report.anonymous) details.push("Anonymous");
@@ -67,6 +68,7 @@ function ReportView({ report, className, ...props }: Props) {
               question={question}
               number={index + 1}
               people={nobody}
+              summaries={summaries}
             />
           ))}
         </section>

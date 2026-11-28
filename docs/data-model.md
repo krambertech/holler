@@ -29,7 +29,7 @@ erDiagram
 
 | Table                                                     | One row is                                  | Notes                                                                       |
 | --------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| `workspaces`                                              | A Slack workspace that installed Holler     | Keyed by `slack_team_id`. Holds the plan; only the Polar webhook changes it |
+| `workspaces`                                              | A Slack workspace that installed Holler     | Keyed by `slack_team_id`. Holds the plan; only the Polar webhook changes it. `written_summaries` is whether AI summaries are on |
 | `slack_installations`                                     | The workspace's bot                         | The token is AES-GCM ciphertext. A reinstall replaces the row               |
 | `members`                                                 | A person signed in to Holler in a workspace | Links a Better Auth `user` to a Slack user id. `owner` or `sender`          |
 | `slack_people`, `slack_groups`                            | Holler's copy of the Slack directory        | For the picker and names. `search_name` is folded in JavaScript             |
@@ -40,6 +40,7 @@ erDiagram
 | `responses`, `answers`                                    | One person's answers                        | No person on an anonymous Holler                                            |
 | `response_owners`                                         | The private link from an anonymous response to its person | Read only by `services/own-answers.ts`; ADR 0003                |
 | `answer_notes`                                            | A follow-up note or an Other write-in       | Beside a choice answer, at most one of each kind per question per response  |
+| `written_summaries`                                       | An AI summary of one written list on a question | Keyed by question and `list` (`answers`, `notes`, `other`). `answer_count` is the list's length when it was made; a view with another count makes it again. Deleted with its question; ADR 0006 |
 | `viewers`                                                 | A person a Holler's results are shared with | Keyed by `slack_user_id`, not member, so a share can wait for someone who has not signed in. `notified_at` claims their Slack message |
 | `activity`                                                | One change                                  | Written only by `services/audit.ts`, in the batch that makes the change. `action` is one of `activityActions` in `packages/core/src/activity.ts`, and Settings has a sentence for each |
 | `slack_deliveries`                                        | A Slack event or view already handled       | Drops Slack's retries                                                       |

@@ -229,14 +229,15 @@ export async function listMembers(ctx: ServiceContext) {
   }));
 }
 
-async function requireOwner(ctx: ServiceContext): Promise<string> {
+export async function requireOwner(
+  ctx: ServiceContext,
+  refusal = "Only an owner can change roles. Ask an owner to do it.",
+): Promise<string> {
   const memberId = memberOf(ctx);
   const me = await ctx.db.query.members.findFirst({
     where: and(eq(schema.members.id, memberId), eq(schema.members.workspaceId, ctx.workspaceId)),
   });
-  if (me?.role !== "owner") {
-    throw new ServiceError("forbidden", "Only an owner can change roles. Ask an owner to do it.");
-  }
+  if (me?.role !== "owner") throw new ServiceError("forbidden", refusal);
   return memberId;
 }
 

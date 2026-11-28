@@ -292,3 +292,23 @@ export function withoutNames(results: Results): Results {
     }),
   };
 }
+
+export const writtenSummaryThreshold = 10;
+
+export const summaryListNames = ["answers", "notes", "other"] as const;
+export type SummaryList = (typeof summaryListNames)[number];
+
+export function summaryLists(
+  question: QuestionResult,
+): { list: SummaryList; answers: WrittenAnswer[] }[] {
+  const lists: { list: SummaryList; answers: WrittenAnswer[] }[] =
+    question.type === "text"
+      ? [{ list: "answers", answers: question.texts }]
+      : question.type === "single" || question.type === "multi"
+        ? [
+            { list: "other", answers: question.otherTexts },
+            { list: "notes", answers: question.notes },
+          ]
+        : [];
+  return lists.filter(({ answers }) => answers.length >= writtenSummaryThreshold);
+}
