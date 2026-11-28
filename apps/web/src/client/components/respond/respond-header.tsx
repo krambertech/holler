@@ -38,18 +38,20 @@ function RespondHeader({
       )}
       {...props}
     >
-      <Avatar
-        size={compact ? "lg" : "xl"}
-        name={holler.senderName}
-        seed={holler.senderSlackUserId}
-        src={holler.senderAvatarUrl}
-      />
-      <p className="mt-3 text-ink-2 text-sm">
-        <span className="text-ink">{holler.senderName}</span> sent you a Holler
+      <p className="flex items-center gap-2 text-ink-2 text-sm">
+        <Avatar
+          size="sm"
+          name={holler.senderName}
+          seed={holler.senderSlackUserId}
+          src={holler.senderAvatarUrl}
+        />
+        <span>
+          <span className="text-ink">{holler.senderName}</span> sent you a Holler
+        </span>
       </p>
       <Title
         className={cn(
-          "mt-1 text-balance tracking-title",
+          "mt-2 text-balance tracking-title",
           compact ? "text-lg" : "text-3xl sm:text-4xl",
         )}
       >

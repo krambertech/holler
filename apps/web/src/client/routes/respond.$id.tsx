@@ -1,13 +1,13 @@
 import type { RespondForm, RespondPerson, RespondQuestion } from "@holler/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, ExternalLink, ListChecks, Lock } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { SendBar } from "@/components/editor/send/send-bar";
+import { AppHeader } from "@/components/app-header";
 import { ErrorState } from "@/components/error-state";
-import { Logo } from "@/components/logo";
 import { AnswerQuestion } from "@/components/respond/answer-question";
+import { RespondFooter } from "@/components/respond/respond-footer";
 import { AnonymousNote, RespondHeader } from "@/components/respond/respond-header";
 import { RespondState } from "@/components/respond/respond-state";
 import { Skeleton } from "@/components/skeleton";
@@ -15,8 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Plate, PlateRow } from "@/components/ui/plate";
 import { ProgressBar } from "@/components/ui/progress";
 import { ApiError, api } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { closesIn, count } from "@/lib/format";
+import { meQuery } from "@/lib/queries";
 import { answeredCount, type Drafts, draftOf, problemsOf, toResponse } from "@/lib/respond";
 
 export const Route = createFileRoute("/respond/$id")({
@@ -42,11 +44,32 @@ function RespondPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[720px] flex-col px-2 pt-5 sm:px-6 sm:pt-8">
-      <div className="mb-4 self-center sm:mb-6">
-        <Logo size={28} />
-      </div>
+      <RespondTop />
       <Body form={form} id={id} link={{ u, s }} sent={sent} onSent={() => setSent(true)} />
     </main>
+  );
+}
+
+function RespondTop() {
+  const navigate = useNavigate();
+  const session = authClient.useSession();
+  const { data: me } = useQuery({
+    ...meQuery,
+    enabled: Boolean(session.data),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const signOut = async () => {
+    const { error } = await authClient.signOut();
+    if (!error) await navigate({ to: "/sign-in", reloadDocument: true });
+  };
+  return (
+    <AppHeader
+      className="mb-4 px-2 sm:mb-6 sm:px-0"
+      me={me?.member}
+      workspaceName={me?.workspace.name}
+      onSignOut={signOut}
+    />
   );
 }
 
@@ -264,7 +287,7 @@ function OpenForm({ form, id, link, onSent }: OpenFormProps) {
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-1 flex-col">
-      <Plate>
+      <Plate className="mb-6 overflow-visible sm:mb-10">
         <RespondHeader
           holler={holler}
           description={holler.description}
@@ -308,26 +331,26 @@ function OpenForm({ form, id, link, onSent }: OpenFormProps) {
             ))}
           </PlateRow>
         )}
+        <RespondFooter
+          tone={failed || waiting > 0 ? "danger" : "neutral"}
+          description={
+            failed || waiting > 0 || questions.length === 0 ? undefined : (
+              <ProgressBar
+                className="mt-2 max-w-64"
+                value={answeredCount(questions, drafts) / questions.length}
+              />
+            )
+          }
+          action={
+            <Button type="submit" variant="primary" pending={send.isPending}>
+              {chase ? "I submitted it" : "Send answers"}
+            </Button>
+          }
+        >
+          {failed ??
+            (waiting > 0 ? problemsLine(waiting, questions) : countLine(questions, drafts))}
+        </RespondFooter>
       </Plate>
-      <SendBar
-        className="mt-3"
-        tone={failed || waiting > 0 ? "danger" : "neutral"}
-        description={
-          failed || waiting > 0 || questions.length === 0 ? undefined : (
-            <ProgressBar
-              className="mt-2 max-w-64"
-              value={answeredCount(questions, drafts) / questions.length}
-            />
-          )
-        }
-        action={
-          <Button type="submit" variant="primary" pending={send.isPending}>
-            {chase ? "I submitted it" : "Send answers"}
-          </Button>
-        }
-      >
-        {failed ?? (waiting > 0 ? problemsLine(waiting, questions) : countLine(questions, drafts))}
-      </SendBar>
     </form>
   );
 }

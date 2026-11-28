@@ -5,6 +5,7 @@ import {
   emptyAnswer,
   isAnswered,
   noteShown,
+  numberSoFar,
   otherShown,
   problemsOf,
   toggleOption,
@@ -105,6 +106,21 @@ describe("problems", () => {
     expect(toResponse([nights], { q3: { ...emptyAnswer(), number: " 3 " } }).answers).toEqual([
       { questionId: "q3", number: 3 },
     ]);
+  });
+});
+
+describe("numberSoFar", () => {
+  it("takes digits only, and a leading minus only when the range goes below zero", () => {
+    expect(numberSoFar(nights, "")).toBe(true);
+    expect(numberSoFar(nights, "12")).toBe(true);
+    expect(numberSoFar(nights, "3a")).toBe(false);
+    expect(numberSoFar(nights, "2.5")).toBe(false);
+    expect(numberSoFar(nights, "-")).toBe(false);
+    const any = { ...nights, numberMin: null };
+    expect(numberSoFar(any, "-")).toBe(true);
+    expect(numberSoFar(any, "-4")).toBe(true);
+    expect(numberSoFar(any, "4-")).toBe(false);
+    expect(numberSoFar({ ...nights, numberMin: -3 }, "-2")).toBe(true);
   });
 });
 

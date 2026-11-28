@@ -2,10 +2,12 @@ import type { RespondPerson, RespondQuestion } from "@holler/core";
 import { Check, ListChecks, Lock, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { AnswerQuestion } from "@/components/respond/answer-question";
+import { RespondFooter } from "@/components/respond/respond-footer";
 import { AnonymousNote, RespondHeader } from "@/components/respond/respond-header";
 import { RespondState } from "@/components/respond/respond-state";
 import { Button } from "@/components/ui/button";
 import { Plate } from "@/components/ui/plate";
+import { ProgressBar } from "@/components/ui/progress";
 import { type DraftAnswer, emptyAnswer } from "@/lib/respond";
 import { Variants } from "../frame";
 import type { Group } from "./types";
@@ -229,7 +231,7 @@ function JustSent() {
 export const answering: Group = {
   slug: "answering",
   title: "Answering",
-  lede: "The web form at /respond, for a Holler Slack cannot show. Every question on one sheet, each drawn for its type, with the same rules and words as the server. The person answering has no account and never sees the app.",
+  lede: "The web form at /respond, for a Holler Slack cannot show. Every question on one sheet, each drawn for its type, with the same rules and words as the server. The person answering needs no account.",
   entries: [
     {
       slug: "answer-question",
@@ -246,7 +248,7 @@ export const answering: Group = {
         "WordScale",
         "YesNo",
       ],
-      note: "One question on the web form, drawn as the editor draws it. The number fills plum once answered and red when Send finds a problem, which is said in recordResponse's words under the prompt; no control turns red. Picking Other turns its row into the box for their own answer. Hints such as Pick up to 3 close the question. A worded scale runs in one row only while every word fits on one line.",
+      note: "One question on the web form, drawn as the editor draws it. A problem Send finds is said in recordResponse's words, with an alert icon, just above the answers; the number stays grey and no control turns red. A person question picks people as chips, as the editor's audience field does. Picking Other turns its row into the box for their own answer. Hints such as Pick up to 3 close the question. A worded scale runs in one row only while every word fits on one line.",
       Demo: () => (
         <Variants
           stack
@@ -299,6 +301,45 @@ export const answering: Group = {
               render: () => (
                 <Plate className="w-full max-w-xl">
                   <RespondHeader compact holler={about} />
+                </Plate>
+              ),
+            },
+          ]}
+        />
+      ),
+    },
+    {
+      slug: "respond-footer",
+      name: "RespondFooter",
+      source: "components/respond/respond-footer.tsx",
+      note: "The sheet's last row: the count and Send. It stays at the bottom of the window while there is more of the sheet below, square-cornered, and rounds off with the sheet at the end. After a refused Send it says how many questions still need an answer, in red with an alert icon.",
+      Demo: () => (
+        <Variants
+          stack
+          items={[
+            {
+              label: "Counting",
+              render: () => (
+                <Plate className="w-full max-w-2xl overflow-visible">
+                  <RespondFooter
+                    description={<ProgressBar className="mt-2 max-w-64" value={3 / 8} />}
+                    action={<Button variant="primary">Send answers</Button>}
+                  >
+                    3 of 8 answered
+                  </RespondFooter>
+                </Plate>
+              ),
+            },
+            {
+              label: "Refused",
+              render: () => (
+                <Plate className="w-full max-w-2xl overflow-visible">
+                  <RespondFooter
+                    tone="danger"
+                    action={<Button variant="primary">Send answers</Button>}
+                  >
+                    2 questions still need an answer.
+                  </RespondFooter>
                 </Plate>
               ),
             },

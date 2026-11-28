@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
 import { count } from "@/lib/format";
-import { type DraftAnswer, noteShown } from "@/lib/respond";
+import { type DraftAnswer, noteShown, numberSoFar } from "@/lib/respond";
 import { type ControlProps, inlineOptions, numbered } from "./answer-control";
 import { OptionChecks, OptionRadios, Reveal } from "./answer-options";
-import { OptionSearch, PeoplePicker } from "./answer-pickers";
+import { PeoplePicker } from "./answer-people";
+import { OptionSearch } from "./answer-pickers";
 import { NumberScale, WordScale, YesNo } from "./answer-scales";
 
 interface Props extends Omit<ComponentProps<"fieldset">, "onChange"> {
@@ -61,33 +62,25 @@ function AnswerQuestion({
           <span className="shrink-0 ps-2 pt-0.5 text-muted text-sm">Optional</span>
         )}
       </FieldLegend>
-      {(error || question.description) && (
-        <div className={cn("mt-1 flex flex-col gap-0.5 text-sm", number !== undefined && "ps-8.5")}>
-          {error && (
-            <p
-              id={errorId}
-              role="alert"
-              className={cn(
-                "flex items-start text-danger-ink",
-                number !== undefined ? "-ms-8.5 gap-2.5" : "gap-1.5",
-              )}
-            >
-              <span
-                className={cn("flex shrink-0 justify-center pt-0.5", number !== undefined && "w-6")}
-              >
-                <AlertCircle aria-hidden="true" className="size-3.5" />
-              </span>
-              <span className="min-w-0">{error}</span>
-            </p>
-          )}
-          {question.description && (
-            <p id={descriptionId} className="text-muted">
-              {question.description}
-            </p>
-          )}
-        </div>
+      {question.description && (
+        <p
+          id={descriptionId}
+          className={cn("mt-1 text-muted text-sm", number !== undefined && "ps-8.5")}
+        >
+          {question.description}
+        </p>
       )}
-      <div className="mt-4">
+      {error && (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-3 flex items-start gap-1.5 text-danger-ink text-sm"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+          <span className="min-w-0">{error}</span>
+        </p>
+      )}
+      <div className={error ? "mt-2.5" : "mt-4"}>
         <Control
           question={question}
           value={value}
@@ -163,7 +156,10 @@ function Control(props: ControlProps) {
           inputMode="numeric"
           autoComplete="off"
           value={value.number}
-          onChange={(e) => onValueChange({ ...value, number: e.target.value })}
+          onChange={(e) => {
+            const typed = e.target.value.trim();
+            if (numberSoFar(question, typed)) onValueChange({ ...value, number: typed });
+          }}
           className="max-w-40 tabular"
         />
       );

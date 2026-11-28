@@ -70,16 +70,15 @@ test("a recipient answers every question type, with a follow-up after some answe
   await question(page, "The last offsite was a good use of time.")
     .getByRole("radio", { name: "Agree", exact: true })
     .click();
-  await question(page, "How many nights can you stay?").getByRole("textbox").fill("3");
+  const nights = question(page, "How many nights can you stay?").getByRole("textbox");
+  await nights.pressSequentially("a-3.");
+  await expect(nights).toHaveValue("3");
 
   expect(searches).toEqual([]);
-  await question(page, "Who should plan it?").getByRole("combobox").click();
-  await page.getByRole("combobox", { name: "Search people" }).fill("Marta");
+  const planner = question(page, "Who should plan it?");
+  await planner.getByRole("combobox").fill("Marta");
   await page.getByRole("option", { name: "Marta Kowalska" }).click();
-  await page.keyboard.press("Escape");
-  await expect(question(page, "Who should plan it?").getByRole("combobox")).toHaveText(
-    /Marta Kowalska/,
-  );
+  await expect(planner.getByRole("button", { name: "Remove Marta Kowalska" })).toBeVisible();
 
   await expect(page.getByText("7 of 8 answered")).toBeVisible();
   await page.getByRole("button", { name: "Send answers" }).click();

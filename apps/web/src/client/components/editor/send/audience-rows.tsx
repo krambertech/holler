@@ -172,17 +172,15 @@ function LoadingRows() {
 }
 
 interface ResultsProps {
-  query: string;
   loading: boolean;
   failed: boolean;
-  noMatch: boolean;
+  noMatch: string | null;
   syncing: boolean;
   chosenIds: ReadonlySet<string>;
   workspaceSize: number | null | undefined;
 }
 
 function AudiencePickerResults({
-  query,
   loading,
   failed,
   noMatch,
@@ -198,11 +196,7 @@ function AudiencePickerResults({
           Holler could not search the directory. Check your connection and type again.
         </p>
       )}
-      {noMatch && (
-        <p className="px-3.5 pt-3 pb-1 text-muted text-sm text-pretty">
-          No one in Slack matches “{query.trim()}”. Try a first name, an @handle or a #channel.
-        </p>
-      )}
+      {noMatch && <p className="px-3.5 pt-3 pb-1 text-muted text-sm text-pretty">{noMatch}</p>}
       <Combobox.List
         aria-label="Matches"
         className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain p-1 outline-none"

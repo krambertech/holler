@@ -43,6 +43,11 @@ export function noteShown(question: RespondQuestion, draft: DraftAnswer): boolea
 
 const wholeNumber = /^-?\d+$/;
 
+export function numberSoFar(question: RespondQuestion, typed: string): boolean {
+  const belowZero = question.numberMin === null || question.numberMin < 0;
+  return (belowZero ? /^-?\d*$/ : /^\d*$/).test(typed);
+}
+
 type Answer = ResponseInput["answers"][number];
 
 function answerFor(question: RespondQuestion, draft: DraftAnswer): Answer {
