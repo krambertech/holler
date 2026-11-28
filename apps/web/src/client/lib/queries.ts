@@ -150,12 +150,15 @@ export function summarySignature(results: Results | undefined): string {
     .join(",");
 }
 
+export const summariesKey = ["summaries"] as const;
+
 export const summariesQuery = (path: string, signature: string) =>
   queryOptions({
-    queryKey: ["summaries", path, signature],
+    queryKey: [...summariesKey, path, signature],
     queryFn: () => api<WrittenSummariesOut>(path),
     enabled: signature !== "",
-    staleTime: Number.POSITIVE_INFINITY,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
     retry: false,
     placeholderData: (previous) => previous,
   });

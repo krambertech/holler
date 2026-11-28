@@ -15,7 +15,7 @@ import { Plate, PlateRow, PlateStrip } from "@/components/ui/plate";
 import { ApiError, api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { count, dayAndTime, longDate, shortDate } from "@/lib/format";
-import { membersQuery, meQuery, workspaceSettingsQuery } from "@/lib/queries";
+import { membersQuery, meQuery, summariesKey, workspaceSettingsQuery } from "@/lib/queries";
 
 /**
  * Settings is one page that scrolls: the workspace, its members, then the sections other areas
@@ -234,7 +234,11 @@ function SummariesSection({ isOwner }: { isOwner: boolean }) {
   const change = useMutation({
     mutationFn: (on: boolean) =>
       api("/settings/workspace/summaries", { method: "PUT", json: { on } }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceSettingsQuery.queryKey }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceSettingsQuery.queryKey }),
+        queryClient.invalidateQueries({ queryKey: summariesKey }),
+      ]),
   });
   if (!workspace.data) return null;
   const on = change.isPending ? change.variables : workspace.data.writtenSummaries;

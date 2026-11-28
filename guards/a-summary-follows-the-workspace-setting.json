@@ -1,0 +1,19 @@
+{
+  "rule": "Turning AI summaries on or off in Settings changes what a Holler's page shows next, without a reload",
+  "layer": "browser",
+  "past": "#68: Codex found the summaries query cached for good, so turning summaries off left the summary on a page reached by app navigation",
+  "check": "pnpm exec playwright test --project=chromium -g 'a summary follows the workspace setting'",
+  "break": [
+    {
+      "file": "apps/web/src/client/routes/_app/settings.tsx",
+      "find": "        queryClient.invalidateQueries({ queryKey: summariesKey }),\n",
+      "replace": ""
+    },
+    {
+      "file": "apps/web/src/client/lib/queries.ts",
+      "find": "    staleTime: 0,\n",
+      "replace": "    staleTime: Number.POSITIVE_INFINITY,\n"
+    }
+  ],
+  "fails": "toHaveCount"
+}
