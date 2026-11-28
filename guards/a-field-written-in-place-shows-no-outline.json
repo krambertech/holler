@@ -1,0 +1,14 @@
+{
+  "rule": "A text field written in place on the editor page, with no box of its own, removes the global focus outline, so focus never draws a ring out of line with the text",
+  "layer": "browser",
+  "past": "#61: a question's text and help line kept the global 2 px focus outline that the title and intro had dropped, so a focused question showed a heavy ring out of line with the options under it",
+  "check": "pnpm exec playwright test --project=chromium --retries=0 -g 'written in place on the page show no focus outline'",
+  "break": [
+    {
+      "file": "apps/web/src/client/components/editor/questions/question-card.tsx",
+      "find": "text-ink text-lg outline-none leading-snug",
+      "replace": "text-ink text-lg leading-snug"
+    }
+  ],
+  "fails": "written in place on the page show no focus outline"
+}
